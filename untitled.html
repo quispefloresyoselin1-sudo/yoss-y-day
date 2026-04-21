@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tienda de Ropa</title>
+<style>
+body { font-family: Arial; margin: 0; background: #f5f5f5; }
+header { background: #333; color: white; padding: 15px; text-align: center; }
+.container { padding: 20px; }
+.producto { background: white; padding: 15px; margin: 10px; border-radius: 10px; display: inline-block; width: 200px; }
+button { padding: 8px; margin-top: 5px; cursor: pointer; }
+#carrito { position: fixed; right: 10px; top: 10px; background: #ff9800; color: white; padding: 10px; border-radius: 50%; }
+.admin { margin-top: 30px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Tienda de Ropa</h1>
+<button onclick="mostrarCarrito()">🛒 Ver Carrito</button>
+</header>
+
+<div class="container">
+<h2>Productos</h2>
+<div id="productos"></div>
+
+<h2>Carrito</h2>
+<ul id="listaCarrito"></ul>
+<button onclick="enviarPedido()">Enviar Pedido por WhatsApp</button>
+
+<div class="admin">
+<h2>Administración</h2>
+<button onclick="loginAdmin()">Acceder</button>
+
+<div id="panelAdmin" class="hidden">
+<h3>Agregar Producto</h3>
+<input type="text" id="nombre" placeholder="Nombre">
+<input type="number" id="precio" placeholder="Precio">
+<button onclick="agregarProducto()">Agregar</button>
+</div>
+</div>
+
+</div>
+
+<script>
+let productos = JSON.parse(localStorage.getItem("productos")) || [
+    { nombre: "Camiseta", precio: 50 },
+    { nombre: "Pantalón", precio: 100 }
+];
+
+let carrito = [];
+
+function mostrarProductos() {
+    let cont = document.getElementById("productos");
+    cont.innerHTML = "";
+    productos.forEach((p, i) => {
+        cont.innerHTML += `
+        <div class="producto">
+            <h3>${p.nombre}</h3>
+            <p>Precio: Bs ${p.precio}</p>
+            <button onclick="agregarCarrito(${i})">Agregar</button>
+        </div>`;
+    });
+}
+
+function agregarCarrito(i) {
+    carrito.push(productos[i]);
+    mostrarCarrito();
+}
+
+function mostrarCarrito() {
+    let lista = document.getElementById("listaCarrito");
+    lista.innerHTML = "";
+    carrito.forEach(p => {
+        lista.innerHTML += `<li>${p.nombre} - Bs ${p.precio}</li>`;
+    });
+}
+
+function enviarPedido() {
+    if (carrito.length === 0) {
+        alert("El carrito está vacío");
+        return;
+    }
+
+    let mensaje = "Hola, quiero pedir:\n";
+    carrito.forEach(p => {
+        mensaje += `- ${p.nombre} Bs ${p.precio}\n`;
+    });
+
+    let url = `https://wa.me/59164436128?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, "_blank");
+}
+
+function loginAdmin() {
+    let pass = prompt("Ingrese contraseña:");
+    if (pass === "ropa123") {
+        document.getElementById("panelAdmin").classList.remove("hidden");
+    } else {
+        alert("Contraseña incorrecta");
+    }
+}
+
+function agregarProducto() {
+    let nombre = document.getElementById("nombre").value;
+    let precio = document.getElementById("precio").value;
+
+    if (!nombre || !precio) return;
+
+    productos.push({ nombre, precio });
+    localStorage.setItem("productos", JSON.stringify(productos));
+    mostrarProductos();
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("precio").value = "";
+}
+
+mostrarProductos();
+</script>
+
+</body>
+</html>
+
+
